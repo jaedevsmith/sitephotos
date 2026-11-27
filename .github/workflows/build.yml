@@ -1,0 +1,76 @@
+name: Build & Release
+
+# Every push to main: build the installer and attach it to the run as a test download
+#   (Actions tab → latest run → Artifacts → SitePhotos-Setup). Dad's PC does NOT see these.
+# "Run workflow" button (Actions tab → Build & Release → Run workflow): publishes a GitHub Release.
+#   Dad's installed copy picks that up automatically on its next launch.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  PACK_ID: SitePhotos
+  VPK_VERSION: 1.2.161 # keep in sync with the Velopack package in SitePhotos.csproj
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Version
+        id: ver
+        shell: bash
+        run: echo "version=0.1.${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Publish app
+        run: >
+          dotnet publish src/SitePhotos/SitePhotos.csproj
+          -c Release -r win-x64 --self-contained true
+          -p:Version=${{ steps.ver.outputs.version }}
+          -o publish
+
+      - name: Install vpk
+        run: dotnet tool install -g vpk --version ${{ env.VPK_VERSION }}
+
+      - name: Download previous release (for delta updates)
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: vpk download github --repoUrl "https://github.com/${{ github.repository }}" || echo "No previous release yet"
+
+      - name: Pack installer
+        run: >
+          vpk pack
+          --packId ${{ env.PACK_ID }}
+          --packVersion ${{ steps.ver.outputs.version }}
+          --packDir publish
+          --mainExe SitePhotos.exe
+          --packTitle "SitePhotos"
+          --packAuthors "Jason Smith"
+
+      - name: Upload test installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: SitePhotos-Setup-${{ steps.ver.outputs.version }}
+          path: Releases/*Setup.exe
+          retention-days: 30
+
+      - name: Publish GitHub Release
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: >
+          vpk upload github
+          --repoUrl "https://github.com/${{ github.repository }}"
+          --publish
+          --releaseName "SitePhotos ${{ steps.ver.outputs.version }}"
+          --tag "v${{ steps.ver.outputs.version }}"
+          --token "${{ secrets.GITHUB_TOKEN }}"

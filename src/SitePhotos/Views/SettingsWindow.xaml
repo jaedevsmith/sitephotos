@@ -1,0 +1,43 @@
+<Window x:Class="SitePhotos.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="SitePhotos — Settings"
+        Width="680" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen" FontSize="14">
+    <StackPanel Margin="20">
+
+        <TextBlock x:Name="WelcomeText" TextWrapping="Wrap" Margin="0,0,0,16" Visibility="Collapsed">
+            <Run FontSize="18" FontWeight="SemiBold">Welcome to SitePhotos</Run>
+            <LineBreak/>
+            <Run>Confirm where iCloud puts your iPhone photos and where SitePhotos should keep its library. The defaults are usually right.</Run>
+        </TextBlock>
+
+        <TextBlock Text="iCloud Photos folder (SitePhotos only reads from here)" FontWeight="SemiBold"/>
+        <Grid Margin="0,4,0,2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="SourceBox" Padding="4"/>
+            <Button Grid.Column="1" Content="Browse…" Click="BrowseSource_Click" Margin="6,0,0,0"/>
+        </Grid>
+        <TextBlock x:Name="SourceHint" FontSize="12" Foreground="#5F6B7A" TextWrapping="Wrap" Margin="0,0,0,14"/>
+
+        <TextBlock Text="Library folder (copies of photos + database live here)" FontWeight="SemiBold"/>
+        <Grid Margin="0,4,0,2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="LibraryBox" Padding="4"/>
+            <Button Grid.Column="1" Content="Browse…" Click="BrowseLibrary_Click" Margin="6,0,0,0"/>
+        </Grid>
+        <TextBlock FontSize="12" Foreground="#5F6B7A" TextWrapping="Wrap" Margin="0,0,0,18"
+                   Text="Pick a folder on a drive with plenty of space. Don't put it inside iCloud, OneDrive or Dropbox. Changing this later won't move photos that are already imported."/>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Cancel" IsCancel="True" Width="90"/>
+            <Button x:Name="SaveButton" Content="Save" IsDefault="True" Width="90" Click="Save_Click"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

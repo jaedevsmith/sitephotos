@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>SitePhotos</AssemblyName>
+    <RootNamespace>SitePhotos</RootNamespace>
+    <!-- Lets the project restore/build from a Mac or Linux box too (the app itself only runs on Windows). -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Version>0.1.0</Version>
+    <Product>SitePhotos</Product>
+    <StartupObject>SitePhotos.App</StartupObject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- HEIC/JPEG decoding + thumbnails (bundles libheif, no Windows HEIF extension needed) -->
+    <PackageReference Include="Magick.NET-Q8-AnyCPU" Version="14.*" />
+    <!-- EXIF: capture time, GPS -->
+    <PackageReference Include="MetadataExtractor" Version="2.*" />
+    <!-- Local database -->
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="8.*" />
+    <!-- Installer + auto-update from GitHub Releases. Keep in sync with vpk version in the workflow. -->
+    <PackageReference Include="Velopack" Version="1.2.161" />
+  </ItemGroup>
+
+  <!-- Custom Main (needed by Velopack): App.xaml is compiled as a plain page. -->
+  <ItemGroup>
+    <ApplicationDefinition Remove="App.xaml" />
+    <Page Include="App.xaml" />
+  </ItemGroup>
+
+</Project>
