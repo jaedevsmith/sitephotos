@@ -26,7 +26,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         Importer = importer;
 
         Importer.StatusChanged += msg => OnUi(() => StatusText = msg);
-        Importer.PhotosImported += _ => OnUi(() => _ = ReloadAsync());
+        Importer.PhotosImported += count => OnUi(() => _ = ReloadAsync());
     }
 
     public string LibraryFolder => _settings.LibraryFolder;
